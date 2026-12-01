@@ -68,6 +68,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .ord.pendiente{border-left-color:var(--o3)}.ord.entregado{border-left-color:var(--ok)}
 .ord h3{font-size:1.1rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.keep{display:flex;align-items:center;gap:10px;margin-top:16px;cursor:pointer;font-weight:600;color:var(--tx);user-select:none}
+.keep input{appearance:none;-webkit-appearance:none;width:22px;height:22px;padding:0;flex:none;border:2px solid var(--o1);border-radius:6px;background:var(--card2);display:grid;place-content:center;cursor:pointer}
+.keep input::after{content:"";width:11px;height:6px;border-left:3px solid #140a02;border-bottom:3px solid #140a02;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.keep input:checked{background:var(--o1)}.keep input:checked::after{opacity:1}
+.sesbar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .empty{text-align:center;color:var(--mut);padding:32px 10px}
 </style>
 </head>
@@ -119,14 +124,18 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 
 <!-- VISTA TÉCNICO -->
 <div id="techView" class="hidden">
-  <div class="card" id="pinCard">
+  <div class="card" id="techLoginCard">
     <h2>Acceso del taller</h2>
     <p class="lead">Ingresá la clave para gestionar las órdenes.</p>
-    <input id="pinIn" type="password" inputmode="numeric" placeholder="Clave" autocomplete="off">
-    <div id="pinMsg"></div>
-    <button class="btn full" id="pinBtn">Entrar</button>
+    <form id="formPin" autocomplete="off">
+      <input id="pinIn" type="password" inputmode="numeric" placeholder="Clave" autocomplete="off">
+      <div id="pinMsg"></div>
+      <label class="keep" for="keepSession"><input type="checkbox" id="keepSession"> Mantener sesión iniciada</label>
+      <button type="submit" class="btn full" id="pinBtn">Entrar</button>
+    </form>
   </div>
-  <div id="panel" class="hidden">
+  <div id="techPanel" class="hidden">
+    <div class="sesbar"><button class="btn ghost sm" id="logoutBtn" type="button">Cerrar sesión</button></div>
     <div class="stats">
       <div class="stat"><span id="sPend">0</span><small>Pendientes</small></div>
       <div class="stat"><span id="sTaller">0</span><small>En taller</small></div>
@@ -268,7 +277,7 @@ async function searchCode(code) {
 /* ---------- Técnico ---------- */
 const money = raw => { const d = String(raw).replace(/\D/g, ""); return d ? "$ " + Number(d).toLocaleString("es-AR") : ""; };
 
-async function loadOrders() {
+async function loadTechOrders() {
   try { ORDERS = await SupabaseDB.list(); }
   catch (e) { $("actList").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
   renderAll();
@@ -337,12 +346,12 @@ async function handleAction(e) {
       btn.disabled = true;
       const code = await uniqueCode();
       await SupabaseDB.update(o.id, { status: "en_revision", code });
-      await loadOrders();
+      await loadTechOrders();
     } else if (act === "save") {
       btn.disabled = true;
       const patch = { status: card.querySelector('[data-f="status"]').value, budget: card.querySelector('[data-f="budget"]').value.trim(), note: card.querySelector('[data-f="note"]').value.trim() };
       await SupabaseDB.update(o.id, patch);
-      if (patch.status === "entregado") return loadOrders();
+      if (patch.status === "entregado") return loadTechOrders();
       Object.assign(o, patch); renderAll();
       const again = document.querySelector(`.ord[data-id="${CSS.escape(id)}"] .cardmsg`);
       if (again) showMsg(again, "Cambios guardados.", "ok");
@@ -354,24 +363,43 @@ async function handleAction(e) {
     } else if (act === "del") {
       if (!confirm(`¿Eliminar la orden de ${o.name}? Esta acción no se puede deshacer.`)) return;
       await SupabaseDB.delete(o.id);
-      await loadOrders();
+      await loadTechOrders();
     }
   } catch (err) { btn.disabled = false; msg ? showMsg(msg, err.message) : alert(err.message); }
 }
 
+const AUTH_KEY = "alvarado_tech_auth";
+const authToken = () => btoa("alvarado:" + CONFIG.TECH_PIN);
+function hasValidSession() {
+  try { return localStorage.getItem(AUTH_KEY) === authToken(); } catch (e) { return false; }
+}
+function saveSession(keep) {
+  try { keep ? localStorage.setItem(AUTH_KEY, authToken()) : localStorage.removeItem(AUTH_KEY); } catch (e) {}
+}
+function logoutTech() {
+  saveSession(false);
+  $("techPanel").classList.add("hidden");
+  $("techLoginCard").classList.remove("hidden");
+  $("pinIn").value = ""; $("keepSession").checked = false; showMsg($("pinMsg"), "");
+  ORDERS = [];
+}
+
 function enterPanel() {
-  $("pinCard").classList.add("hidden"); $("panel").classList.remove("hidden");
-  loadOrders();
+  $("techLoginCard").classList.add("hidden"); $("techPanel").classList.remove("hidden");
+  loadTechOrders();
 }
 
 /* ---------- Inicio ---------- */
 document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
 
-  if (params.get("modo") === "tecnico") {
+  const isTechMode = params.get("modo") === "tecnico";
+  if (isTechMode) {
     $("clientView").classList.add("hidden");
     $("techView").classList.remove("hidden");
     $("modeBadge").textContent = "Taller";
+    if (hasValidSession()) enterPanel();
+    else { saveSession(false); $("techLoginCard").classList.remove("hidden"); }
   }
 
   document.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => setClientTab(b.dataset.ctab)));
@@ -383,14 +411,17 @@ document.addEventListener("DOMContentLoaded", () => {
   $("fPlate").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
 
   const c = params.get("c");
-  if (c && params.get("modo") !== "tecnico") { setClientTab("status"); $("qCode").value = c.replace(/\D/g, "").slice(0, 4); searchCode($("qCode").value); }
+  if (c && !isTechMode) { setClientTab("status"); $("qCode").value = c.replace(/\D/g, "").slice(0, 4); searchCode($("qCode").value); }
 
-  const tryPin = () => {
-    if ($("pinIn").value === CONFIG.TECH_PIN) enterPanel();
-    else showMsg($("pinMsg"), "Clave incorrecta.");
-  };
-  $("pinBtn").addEventListener("click", tryPin);
-  $("pinIn").addEventListener("keydown", e => { if (e.key === "Enter") tryPin(); });
+  $("formPin").addEventListener("submit", e => {
+    e.preventDefault();
+    if ($("pinIn").value === CONFIG.TECH_PIN) {
+      saveSession($("keepSession").checked);
+      showMsg($("pinMsg"), "");
+      enterPanel();
+    } else showMsg($("pinMsg"), "Clave incorrecta.");
+  });
+  $("logoutBtn").addEventListener("click", logoutTech);
 
   document.querySelectorAll("[data-ttab]").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("[data-ttab]").forEach(x => x.classList.toggle("on", x === b));
@@ -398,10 +429,10 @@ document.addEventListener("DOMContentLoaded", () => {
     $("tHis").classList.toggle("hidden", b.dataset.ttab !== "his");
   }));
   $("fltr").addEventListener("change", renderActive);
-  $("refresh").addEventListener("click", loadOrders);
+  $("refresh").addEventListener("click", loadTechOrders);
   $("hSearch").addEventListener("input", renderHistory);
-  $("panel").addEventListener("click", handleAction);
-  $("panel").addEventListener("input", e => {
+  $("techPanel").addEventListener("click", handleAction);
+  $("techPanel").addEventListener("input", e => {
     if (e.target.dataset.f === "budget") e.target.value = money(e.target.value);
   });
 });
