@@ -2,567 +2,409 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mecánica Alvarado | Taller Mecánico Profesional</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mecánica Alvarado</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0a0c10;
-    --card:#131720;
-    --card2:#1a202c;
-    --text:#f3f5f8;
-    --muted:#9aa3b2;
-    --accent:#f97316;
-    --accent2:#fb923c;
-    --accent-dark:#9a3412;
-    --gold:#f59e0b;
-    --line:rgba(255,255,255,.09);
-    --r:14px;
-    --disp:'Bebas Neue',Impact,'Arial Narrow',sans-serif;
-    --shadow:0 12px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.045);
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-    font-size:16px;
-    background:var(--bg);
-    color:var(--text);
-    line-height:1.45;
-    min-height:100vh;
-    padding:0 14px 56px;
-    overflow-x:hidden;
-  }
-  /* Trama industrial sutil (hexágonos / grilla mecánica) */
-  body::before{
-    content:"";
-    position:fixed;
-    inset:0 0 auto;
-    height:420px;
-    z-index:-1;
-    pointer-events:none;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='none' stroke='%23f97316' stroke-opacity='.09' stroke-width='1.3'%3E%3Cpath d='M32 4l24 14v28L32 60 8 46V18z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/svg%3E");
-    -webkit-mask-image:linear-gradient(#000,transparent);
-    mask-image:linear-gradient(#000,transparent);
-  }
-  .wrap{max-width:1060px;margin:0 auto}
-  svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-  /* Encabezado */
-  header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:18px 0 16px;
-    margin-bottom:22px;
-    border-bottom:1px solid var(--line);
-    position:relative;
-  }
-  header::after{
-    content:"";
-    position:absolute;
-    left:0;
-    bottom:-1px;
-    width:84px;
-    height:3px;
-    background:linear-gradient(90deg,var(--accent),var(--gold));
-  }
-  .brand-wrap{display:flex;align-items:center;gap:12px;min-width:0}
-  .logo{
-    width:48px;
-    height:48px;
-    border-radius:12px;
-    background:linear-gradient(135deg,var(--accent),var(--gold));
-    color:#0a0c10;
-    display:grid;
-    place-items:center;
-    flex:none;
-    box-shadow:0 4px 0 var(--accent-dark),0 10px 22px rgba(249,115,22,.24);
-  }
-  .logo svg{width:27px;height:27px}
-  .brand{
-    font-family:var(--disp);
-    font-size:2.05rem;
-    line-height:.95;
-    letter-spacing:.05em;
-    text-transform:uppercase;
-  }
-  .brand span{color:var(--accent)}
-  .tagline{
-    font-size:.69rem;
-    font-weight:700;
-    letter-spacing:.2em;
-    text-transform:uppercase;
-    color:var(--muted);
-    margin-top:2px;
-  }
-  .badge-mode{
-    font-size:.72rem;
-    font-weight:700;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    padding:6px 12px;
-    border-radius:8px;
-    background:var(--card);
-    border:1px solid var(--line);
-    color:var(--accent);
-    white-space:nowrap;
-  }
-
-  /* Hero */
-  .hero h1{
-    font-family:var(--disp);
-    font-weight:400;
-    font-size:clamp(2.7rem,12vw,4.35rem);
-    line-height:.92;
-    letter-spacing:.03em;
-    text-transform:uppercase;
-    margin-bottom:12px;
-  }
-  .hero h1 span{color:var(--accent)}
-  .hero p{color:var(--muted);max-width:38ch;margin-bottom:18px;font-size:1.05rem}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-  .chips span{
-    display:inline-flex;
-    align-items:center;
-    gap:7px;
-    font-size:.78rem;
-    font-weight:700;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    padding:7px 12px;
-    border-radius:8px;
-    background:var(--card);
-    border:1px solid var(--line);
-  }
-  .chips svg{color:var(--accent)}
-  .hero-art{display:none;color:var(--accent);opacity:.65;width:240px;margin-top:10px}
-  #clientView{display:block}
-  @media(min-width:900px){
-    #clientView{display:grid;grid-template-columns:1fr 1.12fr;gap:48px;align-items:start}
-    .hero{position:sticky;top:28px;padding-top:20px}
-    .hero-art{display:block}
-    #listaOrdenes,#listaHistorial{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-    #listaOrdenes .order-box,#listaHistorial .order-box{margin:0}
-  }
-
-  /* Tarjetas */
-  .card{
-    position:relative;
-    background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%),var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--r);
-    padding:22px 18px 18px;
-    margin-bottom:16px;
-    box-shadow:var(--shadow);
-    animation:rise .45s ease both;
-  }
-  .card::before,.card::after{
-    content:"";
-    position:absolute;
-    top:9px;
-    width:5px;
-    height:5px;
-    border-radius:50%;
-    background:rgba(255,255,255,.14);
-    box-shadow:inset 0 1px 1px rgba(0,0,0,.6);
-  }
-  .card::before{left:9px}.card::after{right:9px}
-  .eyebrow{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    font-size:.72rem;
-    font-weight:700;
-    letter-spacing:.18em;
-    text-transform:uppercase;
-    color:var(--accent);
-    margin-bottom:4px;
-  }
-  .eyebrow::before{content:"";width:18px;height:2px;background:var(--accent)}
-  h2{
-    font-family:var(--disp);
-    font-weight:400;
-    font-size:1.75rem;
-    line-height:1.05;
-    letter-spacing:.05em;
-    text-transform:uppercase;
-    margin-bottom:6px;
-  }
-  p.sub{color:var(--muted);font-size:.95rem;margin-bottom:18px}
-
-  /* Pestañas */
-  .tabs{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:6px;
-    background:var(--card);
-    border:1px solid var(--line);
-    padding:5px;
-    border-radius:var(--r);
-    margin-bottom:16px;
-  }
-  .tab-btn{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    border:0;
-    background:transparent;
-    color:var(--muted);
-    min-height:48px;
-    border-radius:10px;
-    font-family:var(--disp);
-    font-size:1.2rem;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    cursor:pointer;
-    transition:background .2s,color .2s,transform .1s;
-  }
-  .tab-btn:active{transform:scale(.97)}
-  .tab-btn.active{background:var(--accent);color:#0a0c10;box-shadow:0 3px 0 var(--accent-dark)}
-  @media(hover:hover){.tab-btn:not(.active):hover{color:var(--text);background:var(--card2)}}
-
-  /* Formularios */
-  label{
-    display:block;
-    font-size:.72rem;
-    color:var(--muted);
-    margin-bottom:6px;
-    font-weight:700;
-    letter-spacing:.12em;
-    text-transform:uppercase;
-  }
-  input,select,textarea{
-    width:100%;
-    min-height:50px;
-    background:var(--card2);
-    border:1px solid var(--line);
-    border-bottom:2px solid rgba(255,255,255,.14);
-    color:var(--text);
-    border-radius:10px;
-    padding:12px 14px;
-    font:inherit;
-    font-size:16px;
-    margin-bottom:16px;
-    outline:none;
-    transition:border-color .2s,box-shadow .2s,background .2s;
-  }
-  input::placeholder,textarea::placeholder{color:#6b7385}
-  input:focus,select:focus,textarea:focus{
-    border-color:var(--accent);
-    background:#1f2736;
-    box-shadow:0 0 0 3px rgba(249,115,22,.18);
-  }
-  textarea{min-height:96px;resize:vertical}
-  select{
-    appearance:none;
-    -webkit-appearance:none;
-    padding-right:38px;
-    background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f97316' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
-  }
-  .form-row-2{display:grid;grid-template-columns:1.35fr .65fr;gap:10px}
-  @media(max-width:520px){.form-row-2{grid-template-columns:1fr;gap:0}}
-  .plate-input{text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-
-  /* Botones */
-  .btn{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    width:100%;
-    min-height:52px;
-    border:0;
-    border-radius:11px;
-    padding:12px 18px;
-    font:700 1rem 'Barlow',sans-serif;
-    letter-spacing:.07em;
-    text-transform:uppercase;
-    cursor:pointer;
-    background:var(--accent);
-    color:#0a0c10;
-    box-shadow:0 4px 0 var(--accent-dark);
-    transition:background .2s,transform .12s,box-shadow .12s;
-  }
-  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-dark)}
-  @media(hover:hover){.btn:hover{background:var(--accent2)}}
-  .btn:focus-visible,.tab-btn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
-  .btn:disabled{opacity:.6;cursor:not-allowed}
-  .btn-sm{width:auto;min-height:44px;padding:9px 15px;font-size:.84rem;box-shadow:0 3px 0 var(--accent-dark)}
-  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.45)}
-  .btn-ghost:active{box-shadow:0 1px 0 rgba(0,0,0,.45)}
-  @media(hover:hover){.btn-ghost:hover{background:#242c3d}}
-  .btn-ok{background:#22c55e;color:#04210f;box-shadow:0 3px 0 #14803c}.btn-ok:active{box-shadow:0 1px 0 #14803c}
-  @media(hover:hover){.btn-ok:hover{background:#4ade80}}
-  .btn-del{margin-left:auto;background:transparent;color:var(--muted);border:1px solid var(--line);box-shadow:none}.btn-del:active{box-shadow:none}
-  @media(hover:hover){.btn-del:hover{color:#f87171;border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.1)}}
-  .loading::before,.spin{
-    content:"";
-    display:inline-block;
-    width:16px;
-    height:16px;
-    border:2px solid rgba(10,12,16,.25);
-    border-top-color:currentColor;
-    border-radius:50%;
-    animation:sp .7s linear infinite;
-  }
-  .loader{display:flex;align-items:center;gap:12px;color:var(--muted)}
-  .loader .spin{border-color:rgba(255,255,255,.15);border-top-color:var(--accent);width:22px;height:22px}
-  .msg{display:none;padding:12px 14px;border-radius:10px;font-size:.93rem;margin-top:14px}
-  .msg.show{display:block;animation:pop .3s ease}
-  .msg.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);color:#86efac}
-  .msg.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#fca5a5}
-
-  /* 5 Estados */
-  .st-pendiente{--st-rgb:245,158,11}
-  .st-en_revision{--st-rgb:56,189,248}
-  .st-reparando{--st-rgb:249,115,22}
-  .st-listo{--st-rgb:34,197,94}
-  .st-entregado{--st-rgb:148,163,184}
-
-  .status-pill{
-    display:inline-flex;
-    align-items:center;
-    gap:7px;
-    font-size:.74rem;
-    font-weight:700;
-    padding:5px 12px;
-    border-radius:8px;
-    text-transform:uppercase;
-    letter-spacing:.09em;
-    background:rgba(var(--st-rgb,245,158,11),.14);
-    color:rgb(var(--st-rgb,245,158,11));
-    border:1px solid rgba(var(--st-rgb,245,158,11),.35);
-  }
-  .status-pill::before{
-    content:"";
-    width:7px;
-    height:7px;
-    border-radius:50%;
-    background:currentColor;
-    box-shadow:0 0 8px currentColor;
-  }
-  .st-reparando .status-pill::before{animation:pulse 1.5s ease-in-out infinite}
-
-  /* Órdenes y códigos */
-  .order-box{
-    background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%),var(--card);
-    border:1px solid var(--line);
-    border-left:4px solid rgb(var(--st-rgb,245,158,11));
-    border-radius:var(--r);
-    padding:16px;
-    margin-bottom:14px;
-    box-shadow:var(--shadow);
-    animation:rise .4s ease both;
-    animation-delay:calc(var(--i,0)*50ms);
-    transition:border-color .2s,transform .2s,opacity .2s;
-  }
-  .order-box.st-pendiente{background:linear-gradient(90deg,rgba(245,158,11,.09),transparent 50%),var(--card)}
-  .order-box.flash{animation:flash 1s ease;animation-delay:0s}
-  .order-box.busy{opacity:.55;pointer-events:none}
-  @media(hover:hover){.order-box:hover{border-color:rgba(255,255,255,.2);border-left-color:rgb(var(--st-rgb,245,158,11));transform:translateY(-2px)}}
-  .order-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .code-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .ref{font-size:.74rem;color:var(--muted);letter-spacing:.06em}
-  .plate-badge{
-    display:inline-block;
-    font-family:var(--disp);
-    font-size:1.05rem;
-    letter-spacing:.12em;
-    padding:2px 8px;
-    border-radius:6px;
-    background:#1e2636;
-    border:1px solid rgba(255,255,255,.18);
-    color:#e2e8f0;
-  }
-  .code-tag{
-    position:relative;
-    display:inline-block;
-    font-family:var(--disp);
-    font-size:1.8rem;
-    line-height:1;
-    letter-spacing:.1em;
-    padding:5px 14px 4px 26px;
-    background:var(--accent);
-    color:#0a0c10;
-    clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);
-  }
-  .code-tag::before{
-    content:"";
-    position:absolute;
-    left:12px;
-    top:50%;
-    width:6px;
-    height:6px;
-    margin-top:-3px;
-    border-radius:50%;
-    background:var(--card);
-  }
-  .code-tag.none{background:var(--card2);color:var(--muted);font-size:1.1rem;letter-spacing:.12em;padding-top:8px;padding-bottom:7px}
-  .code-tag.none::before{background:var(--card)}
-  .code-tag.lg{font-size:3rem;padding:8px 22px 6px 36px;clip-path:polygon(20px 0,100% 0,100% 100%,20px 100%,0 50%)}
-  .code-tag.lg::before{left:17px;width:8px;height:8px;margin-top:-4px}
-  .code-tag.lg.none{font-size:1.4rem;padding-top:12px;padding-bottom:11px}
-  .meta{font-size:.95rem;color:var(--muted);margin-bottom:5px;word-break:break-word}
-  .meta strong{color:var(--text);font-weight:600}
-  .meta.small{font-size:.78rem;margin-top:8px}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  @media(max-width:540px){.grid-2{grid-template-columns:1fr}}
-  .hidden{display:none !important}
-  .search-row{display:flex;gap:8px}
-  .search-row input{flex:1;min-width:0;margin-bottom:0;font-family:var(--disp);font-size:1.7rem;letter-spacing:.2em;text-align:center}
-  .search-row .btn{width:auto}
-  .result{animation:rise .4s ease both}
-  .res-code{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
-  .res-code .lbl{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-  .status-big{
-    margin:4px 0 14px;
-    padding:14px 16px;
-    border-radius:12px;
-    background:rgba(var(--st-rgb),.12);
-    border:1px solid rgba(var(--st-rgb),.35);
-    border-left:5px solid rgb(var(--st-rgb));
-  }
-  .status-big b{
-    display:block;
-    font-family:var(--disp);
-    font-weight:400;
-    font-size:2.2rem;
-    line-height:1;
-    letter-spacing:.05em;
-    text-transform:uppercase;
-    color:rgb(var(--st-rgb));
-  }
-  .status-big span{font-size:.95rem}
-  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:-4px 0 6px}
-  .steps i{height:6px;border-radius:3px;background:var(--card2)}
-  .steps i.on{background:rgb(var(--st-rgb))}
-  .steps-lbl{display:flex;justify-content:space-between;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-  @media(max-width:540px){.stats{grid-template-columns:repeat(2,1fr)}}
-  .stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--card2);border-radius:var(--r);padding:10px 14px;box-shadow:var(--shadow)}
-  .stat b{display:block;font-family:var(--disp);font-weight:400;font-size:2.3rem;line-height:1}
-  .stat span{font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .stat.hot{border-top-color:var(--accent)}.stat.hot b{color:var(--accent)}
-  .head-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-  .toast{
-    position:fixed;
-    left:50%;
-    bottom:calc(20px + env(safe-area-inset-bottom,0px));
-    transform:translateX(-50%);
-    background:var(--accent);
-    color:#0a0c10;
-    font-weight:700;
-    padding:12px 20px;
-    border-radius:10px;
-    z-index:20;
-    max-width:92%;
-    animation:pop .25s ease;
-    box-shadow:0 10px 28px rgba(0,0,0,.55);
-  }
-  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-  @keyframes pop{from{opacity:0;transform:scale(.96)}}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  @keyframes pulse{50%{opacity:.35}}
-  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(249,115,22,.7)}100%{box-shadow:0 0 0 14px rgba(249,115,22,0)}}
-
-  /* Optimización móvil */
-  @media(max-width:899px){#clientView.buscando .hero{display:none}}
-  @media(max-width:600px){
-    body{padding:0 12px calc(40px + env(safe-area-inset-bottom,0px))}
-    header{padding:12px 0;margin-bottom:14px;gap:8px}
-    header::after{width:60px}
-    .brand-wrap{gap:10px}
-    .logo{width:42px;height:42px;border-radius:10px;box-shadow:0 3px 0 var(--accent-dark)}.logo svg{width:23px;height:23px}
-    .brand{font-size:1.55rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .tagline{font-size:.6rem;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .badge-mode{font-size:.64rem;letter-spacing:.1em;padding:5px 9px}
-    .hero{margin-bottom:14px}
-    .hero h1{font-size:clamp(2.1rem,9.5vw,2.7rem);margin-bottom:6px}
-    .hero p{font-size:.95rem;margin-bottom:0}
-    .chips{display:none}
-    .tabs{margin-bottom:12px;padding:4px;gap:4px}
-    .tab-btn{min-height:46px;font-size:1.05rem;letter-spacing:.05em;gap:6px;padding:0 4px}
-    .tab-btn svg{width:1em;height:1em}
-    .card{padding:16px 14px 14px;margin-bottom:12px}
-    .card::before,.card::after{display:none}
-    h2{font-size:1.5rem}
-    p.sub{font-size:.9rem;margin-bottom:14px}
-    input,select,textarea{margin-bottom:14px;padding:12px}
-    textarea{min-height:86px}
-    .search-row{gap:6px}.search-row input{font-size:1.5rem;letter-spacing:.14em}.search-row .btn{padding:12px 16px}
-    .code-tag.lg{font-size:2.4rem;padding:7px 18px 5px 30px;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
-    .code-tag.lg::before{left:13px}
-    .code-tag.lg.none{font-size:1.2rem}
-    .status-big{padding:12px 14px}.status-big b{font-size:1.8rem}
-    .stats{gap:8px;margin-bottom:12px}.stat{padding:8px 12px}.stat b{font-size:2rem}
-    .head-row .btn{width:100%}
-    .order-box{padding:14px 12px;margin-bottom:12px}
-    .order-top{margin-bottom:10px;gap:8px}
-    .code-tag{font-size:1.5rem;padding:4px 12px 3px 24px}
-    .code-tag::before{left:11px}
-    .status-pill{font-size:.68rem;padding:4px 9px}
-    .meta{font-size:.92rem}
-    .grid-2{gap:12px;margin-top:12px}
-    .actions{gap:8px;margin-top:12px}
-    .actions .btn{flex:1 1 0;min-width:0;padding:9px 8px;font-size:.78rem;letter-spacing:.04em;line-height:1.15;text-align:center}
-    .actions .btn:first-child{flex-basis:100%}
-    .btn-del{margin-left:0}
-    .toast{width:calc(100% - 24px);text-align:center}
-  }
-  @media(max-width:360px){.tab-btn svg{display:none}.brand{font-size:1.35rem}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+:root{--bg:#0b0b0c;--card:#17181a;--card2:#1f2124;--line:#2c2f33;--tx:#ececec;--mut:#9a9ea5;--o1:#f97316;--o2:#fb923c;--o3:#f59e0b;--ok:#4ade80;--err:#f87171}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:Barlow,system-ui,sans-serif;color:var(--tx);background-color:var(--bg);
+background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px),radial-gradient(ellipse at 50% -10%,rgba(249,115,22,.12),transparent 55%);
+background-size:34px 34px,34px 34px,100% 100%;background-attachment:fixed;line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 18px;border-bottom:2px solid var(--o1);margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(145deg,var(--o1),var(--o3));display:grid;place-items:center;flex:none}
+.logo svg{width:28px;height:28px;stroke:#111}
+h1{font-family:'Bebas Neue',sans-serif;font-size:2.1rem;letter-spacing:.04em;line-height:1}
+.sub{font-size:.72rem;letter-spacing:.16em;color:var(--o2);font-weight:600}
+.badge{font-family:'Bebas Neue';letter-spacing:.08em;font-size:1.1rem;padding:4px 16px;border:1.5px solid var(--o1);color:var(--o2);border-radius:999px;background:rgba(249,115,22,.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+h2{font-family:'Bebas Neue';font-weight:400;letter-spacing:.05em;font-size:1.7rem;margin-bottom:4px}
+.lead{color:var(--mut);font-size:.95rem;margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:12px}
+.tab{flex:1;padding:11px 8px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:600 1rem Barlow;cursor:pointer}
+.tab.on{background:var(--o1);color:#140a02}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--mut);margin:14px 0 5px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:11px 12px;font:500 1rem Barlow}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--o2);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}h1{font-size:1.6rem}}
+.btn{display:inline-block;border:0;border-radius:8px;padding:12px 20px;font:700 1rem Barlow;cursor:pointer;background:linear-gradient(135deg,var(--o1),var(--o3));color:#140a02}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.red{background:transparent;color:var(--err);border:1px solid var(--err)}
+.btn.sm{padding:8px 14px;font-size:.9rem}
+.btn:disabled{opacity:.5;cursor:wait}
+.full{width:100%;margin-top:18px}
+.msg{padding:11px 14px;border-radius:8px;margin-top:14px;font-weight:500}
+.msg.err{background:rgba(248,113,113,.1);border:1px solid var(--err);color:var(--err)}
+.msg.ok{background:rgba(74,222,128,.1);border:1px solid var(--ok);color:var(--ok)}
+.hidden{display:none!important}
+.ref{font-family:'Bebas Neue';font-size:2.4rem;color:var(--o2);letter-spacing:.06em}
+.bigcode{font-family:'Bebas Neue';font-size:5rem;line-height:1;color:var(--o2);letter-spacing:.12em}
+.st{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.85rem;background:rgba(249,115,22,.15);color:var(--o2);border:1px solid var(--o1)}
+.st.entregado{background:rgba(74,222,128,.12);color:var(--ok);border-color:var(--ok)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:18px 0}
+.step{text-align:center;font-size:.72rem;color:var(--mut)}
+.step i{display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:6px}
+.step.done i{background:var(--o1)}.step.done{color:var(--tx)}
+.data{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:6px}
+@media(max-width:560px){.data{grid-template-columns:1fr}}
+.data b{display:block;font-size:.75rem;color:var(--mut);font-weight:600}
+.data .w{grid-column:1/-1}
+.note{background:var(--card2);border-left:3px solid var(--o1);padding:10px 12px;border-radius:6px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--o1);border-radius:10px;padding:12px}
+.stat span{font-family:'Bebas Neue';font-size:2.3rem;line-height:1;display:block}
+.stat small{color:var(--mut);font-weight:600}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.bar select{flex:1;min-width:150px}
+.ord{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--o1);border-radius:10px;padding:16px;margin-bottom:12px}
+.ord.pendiente{border-left-color:var(--o3)}.ord.entregado{border-left-color:var(--ok)}
+.ord h3{font-size:1.1rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{text-align:center;color:var(--mut);padding:32px 10px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand-wrap">
-      <div class="logo">
-        <svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-      </div>
-      <div>
-        <div class="brand">Mecánica <span>Alvarado</span></div>
-        <div class="tagline">Taller mecánico profesional</div>
-      </div>
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+    <div><h1>Mecánica Alvarado</h1><div class="sub">TALLER MECÁNICO PROFESIONAL</div></div>
+  </div>
+  <div class="badge" id="modeBadge">Cliente</div>
+</header>
+
+<!-- VISTA CLIENTE -->
+<div id="clientView">
+  <div class="tabs">
+    <button class="tab on" data-ctab="new">Nueva orden</button>
+    <button class="tab" data-ctab="status">Consultar estado</button>
+  </div>
+  <div id="cNew">
+    <div class="card" id="formCard">
+      <h2>Nueva orden</h2>
+      <p class="lead">Contanos qué le pasa a tu vehículo. El taller revisa tu pedido y te confirma con un código de seguimiento.</p>
+      <label for="fName">Nombre y apellido *</label><input id="fName" autocomplete="name">
+      <label for="fPhone">Teléfono / WhatsApp *</label><input id="fPhone" type="tel" autocomplete="tel">
+      <label for="fModel">Vehículo: marca, modelo y año *</label><input id="fModel" placeholder="Ej: Volkswagen Gol Trend 2015">
+      <label for="fPlate">Patente / Dominio (opcional)</label><input id="fPlate" style="text-transform:uppercase" maxlength="10">
+      <label for="fIssue">Falla o trabajo a realizar *</label><textarea id="fIssue"></textarea>
+      <div id="fMsg"></div>
+      <button class="btn full" id="fSend">Enviar orden</button>
     </div>
-    <div class="badge-mode" id="modeBadge">Cliente</div>
-  </header>
-
-  <!-- VISTA CLIENTE -->
-  <section id="clientView">
-    <div class="hero">
-      <h1>Tu vehículo, <span>paso a paso</span></h1>
-      <p>Ingresá tu vehículo al taller y seguí el estado de la reparación en tiempo real desde tu celular.</p>
-      <div class="chips">
-        <span><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Diagnóstico</span>
-        <span><svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Mecánica integral</span>
-        <span><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Seguimiento</span>
-      </div>
-      <!-- Ilustración técnica de vehículo -->
-      <svg class="hero-art" viewBox="0 0 260 150" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M22 96h16M222 96h16M38 96l12-28c4-9 12-14 22-14h74c11 0 20 5 26 14l18 28h24c6 0 10 4 10 10v14H28v-14c0-6 4-10 10-10z"/>
-        <circle cx="72" cy="120" r="18"/>
-        <circle cx="72" cy="120" r="7"/>
-        <circle cx="188" cy="120" r="18"/>
-        <circle cx="188" cy="120" r="7"/>
-        <path d="M68 68h98M112 54v28" opacity=".55"/>
-        <path d="M14 138h232" opacity=".4"/>
-      </svg>
+    <div class="card hidden" id="doneCard">
+      <h2>¡Orden enviada!</h2>
+      <p class="lead">Recibimos tu pedido. Cuando el taller lo acepte, te pasará un código de 4 cifras para seguir el estado.</p>
+      <div class="ref" id="doneRef"></div>
+      <button class="btn ghost full" id="newAgain">Cargar otra orden</button>
     </div>
+  </div>
+  <div id="cStatus" class="hidden">
+    <div class="card">
+      <h2>Consultar estado</h2>
+      <p class="lead">Ingresá el código de 4 cifras que te dio el taller.</p>
+      <div class="bar"><input id="qCode" inputmode="numeric" maxlength="4" placeholder="0000" style="flex:1;font-size:1.4rem;letter-spacing:.3em;text-align:center"><button class="btn" id="qBtn">Buscar</button></div>
+      <div id="qMsg"></div>
+    </div>
+    <div id="qResult"></div>
+  </div>
+</div>
 
-    <div class="client-main">
-      <div class="tabs">
-        <button class="tab-btn active" id="tabNueva" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nueva orden</button>
-        <button class="tab-btn" id="tabBuscar" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Consultar estado</button>
+<!-- VISTA TÉCNICO -->
+<div id="techView" class="hidden">
+  <div class="card" id="pinCard">
+    <h2>Acceso del taller</h2>
+    <p class="lead">Ingresá la clave para gestionar las órdenes.</p>
+    <input id="pinIn" type="password" inputmode="numeric" placeholder="Clave" autocomplete="off">
+    <div id="pinMsg"></div>
+    <button class="btn full" id="pinBtn">Entrar</button>
+  </div>
+  <div id="panel" class="hidden">
+    <div class="stats">
+      <div class="stat"><span id="sPend">0</span><small>Pendientes</small></div>
+      <div class="stat"><span id="sTaller">0</span><small>En taller</small></div>
+      <div class="stat"><span id="sListo">0</span><small>Listos</small></div>
+      <div class="stat"><span id="sHist">0</span><small>Historial</small></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-ttab="act">Órdenes activas</button>
+      <button class="tab" data-ttab="his">Historial entregados</button>
+    </div>
+    <div id="tAct">
+      <div class="bar">
+        <select id="fltr">
+          <option value="ACTIVAS">Todas las activas</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="en_revision">En revisión</option>
+          <option value="reparando">Reparando</option>
+          <option value="listo">Listo</option>
+        </select>
+        <button class="btn ghost" id="refresh">Actualizar lista</button>
       </div>
+      <div id="actList"></div>
+    </div>
+    <div id="tHis" class="hidden">
+      <div class="bar"><input id="hSearch" placeholder="Buscar por patente, cliente, vehículo, teléfono, falla o código"></div>
+      <div id="hisList"></div>
+    </div>
+  </div>
+</div>
+</div>
 
-      <div class="card" id="panelNueva">
-        <div class="eyebrow">Ingreso al taller</div>
-        <h2>Solicitud de servicio</h2>
-        <p class="sub">Completá tus datos y
+<script>
+const CONFIG = {
+  SHOP_NAME: "Mecánica Alvarado",
+  TECH_PIN: "4826",
+  SUPABASE: {
+    URL: "https://hsabqjnrxjtzbqumtbuf.supabase.co",
+    ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzYWJxam5yeGp0emJxdW10YnVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTgyNzksImV4cCI6MjExMTYzNDI3OX0.IVxZdFCHfV87Zzthr2-0HAg3eUmBu4SkXCAwsn6lv04",
+    TABLE: "ordenes_alvarado"
+  }
+};
+
+const STATUS = {
+  pendiente:   { label: "Pendiente",   desc: "Recibimos tu orden y está esperando la revisión del taller." },
+  en_revision: { label: "En revisión", desc: "Estamos diagnosticando tu vehículo y armando el presupuesto." },
+  reparando:   { label: "Reparando",   desc: "Tu vehículo está en reparación en el taller." },
+  listo:       { label: "Listo",       desc: "Tu vehículo está listo. Podés pasar a retirarlo." },
+  entregado:   { label: "Entregado",   desc: "El vehículo ya fue entregado. ¡Gracias por confiar en nosotros!" }
+};
+const FLOW = Object.keys(STATUS);
+
+const SupabaseDB = {
+  async _req(path, opts = {}) {
+    const { URL, ANON_KEY, TABLE } = CONFIG.SUPABASE;
+    let res;
+    try {
+      res = await fetch(`${URL}/rest/v1/${TABLE}${path}`, {
+        method: opts.method || "GET",
+        headers: {
+          apikey: ANON_KEY,
+          Authorization: "Bearer " + ANON_KEY,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      });
+    } catch (e) {
+      throw new Error("No hay conexión con el servidor. Revisá tu internet e intentá de nuevo.");
+    }
+    if (!res.ok) {
+      let detail = "";
+      try { const j = await res.json(); detail = j.message || j.hint || ""; } catch (e) {}
+      throw new Error(`Error ${res.status} del servidor${detail ? ": " + detail : "."}`);
+    }
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : [];
+  },
+  list()          { return this._req("?select=*&order=created.desc"); },
+  async getByCode(code) { const r = await this._req(`?code=eq.${encodeURIComponent(code)}&select=*&limit=1`); return r[0] || null; },
+  async create(order)   { const r = await this._req("", { method: "POST", body: order }); return r[0]; },
+  async update(id, patch) { const r = await this._req(`?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: patch }); return r[0]; },
+  delete(id)      { return this._req(`?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" }); }
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const showMsg = (el, text, type = "err") => { el.innerHTML = text ? `<div class="msg ${type}">${esc(text)}</div>` : ""; };
+let ORDERS = [];
+
+/* ---------- Cliente ---------- */
+function setClientTab(t) {
+  document.querySelectorAll("[data-ctab]").forEach(b => b.classList.toggle("on", b.dataset.ctab === t));
+  $("cNew").classList.toggle("hidden", t !== "new");
+  $("cStatus").classList.toggle("hidden", t !== "status");
+}
+
+async function sendOrder() {
+  const v = id => $(id).value.trim();
+  const data = { name: v("fName"), phone: v("fPhone"), model: v("fModel"), plate: v("fPlate").toUpperCase(), issue: v("fIssue") };
+  if (!data.name || !data.phone || !data.model || !data.issue) return showMsg($("fMsg"), "Completá los campos obligatorios (*).");
+  const btn = $("fSend"); btn.disabled = true; btn.textContent = "Enviando…"; showMsg($("fMsg"), "");
+  const ref = "AL-" + Date.now().toString(36).toUpperCase().slice(-5) + Math.random().toString(36).toUpperCase().slice(2, 4);
+  try {
+    await SupabaseDB.create({ ref, code: "", ...data, status: "pendiente", budget: "", note: "", created: new Date().toISOString() });
+    $("doneRef").textContent = "Ref #" + ref;
+    $("formCard").classList.add("hidden"); $("doneCard").classList.remove("hidden");
+    ["fName", "fPhone", "fModel", "fPlate", "fIssue"].forEach(i => $(i).value = "");
+  } catch (e) { showMsg($("fMsg"), e.message); }
+  btn.disabled = false; btn.textContent = "Enviar orden";
+}
+
+async function searchCode(code) {
+  code = String(code || "").trim();
+  $("qResult").innerHTML = ""; showMsg($("qMsg"), "");
+  if (!/^\d{4}$/.test(code)) return showMsg($("qMsg"), "El código tiene que ser de 4 cifras.");
+  $("qBtn").disabled = true;
+  try {
+    const o = await SupabaseDB.getByCode(code);
+    if (!o) return showMsg($("qMsg"), "No encontramos una orden con ese código. Verificalo con el taller.");
+    const idx = Math.max(0, FLOW.indexOf(o.status)), s = STATUS[FLOW[idx]];
+    $("qResult").innerHTML = `<div class="card">
+      <div class="bigcode">${esc(o.code)}</div>
+      <p style="margin:8px 0"><span class="st ${esc(o.status)}">${s.label}</span></p>
+      <p class="lead" style="margin-bottom:0">${s.desc}</p>
+      <div class="steps">${FLOW.map((k, i) => `<div class="step ${i <= idx ? "done" : ""}"><i></i>${STATUS[k].label}</div>`).join("")}</div>
+      <div class="data">
+        <div><b>Cliente</b>${esc(o.name)}</div>
+        <div><b>Vehículo</b>${esc(o.model)}</div>
+        <div><b>Patente</b>${esc(o.plate || "—")}</div>
+        <div><b>Presupuesto</b>${esc(o.budget || "A confirmar")}</div>
+        <div class="w"><b>Falla o trabajo</b>${esc(o.issue)}</div>
+      </div>
+      ${o.note ? `<div class="note"><b style="font-size:.75rem;color:var(--mut)">Nota del taller</b><br>${esc(o.note)}</div>` : ""}
+    </div>`;
+  } catch (e) { showMsg($("qMsg"), e.message); }
+  finally { $("qBtn").disabled = false; }
+}
+
+/* ---------- Técnico ---------- */
+const money = raw => { const d = String(raw).replace(/\D/g, ""); return d ? "$ " + Number(d).toLocaleString("es-AR") : ""; };
+
+async function loadOrders() {
+  try { ORDERS = await SupabaseDB.list(); }
+  catch (e) { $("actList").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  renderAll();
+}
+
+function renderAll() {
+  const c = s => ORDERS.filter(o => o.status === s).length;
+  $("sPend").textContent = c("pendiente");
+  $("sTaller").textContent = c("en_revision") + c("reparando");
+  $("sListo").textContent = c("listo");
+  $("sHist").textContent = c("entregado");
+  renderActive(); renderHistory();
+}
+
+function orderCard(o, editable) {
+  const head = `<h3><span>${esc(o.model)}${o.plate ? " · " + esc(o.plate) : ""}</span><span class="st ${esc(o.status)}">${(STATUS[o.status] || STATUS.pendiente).label}</span></h3>
+    <div class="data" style="margin-top:10px">
+      <div><b>Cliente</b>${esc(o.name)}</div>
+      <div><b>Teléfono</b><a style="color:var(--o2)" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
+      <div><b>Ref</b>#${esc(o.ref)}</div>
+      <div><b>Código</b>${esc(o.code || "Sin asignar")}</div>
+      <div class="w"><b>Falla o trabajo</b>${esc(o.issue)}</div>
+    </div>`;
+  if (!editable) return `<div class="ord ${esc(o.status)}" data-id="${esc(o.id)}">${head}
+    ${o.budget ? `<p style="margin-top:8px"><b style="color:var(--mut);font-size:.75rem">Importe</b> ${esc(o.budget)}</p>` : ""}
+    <div class="acts"><button class="btn ghost sm" data-act="copy">Copiar link cliente</button><button class="btn red sm" data-act="del">Eliminar</button></div></div>`;
+  if (o.status === "pendiente" && !o.code) return `<div class="ord pendiente" data-id="${esc(o.id)}">${head}
+    <div class="acts"><button class="btn sm" data-act="accept">Aceptar orden</button><button class="btn red sm" data-act="del">Eliminar</button></div></div>`;
+  return `<div class="ord ${esc(o.status)}" data-id="${esc(o.id)}">${head}
+    <div class="row"><div><label>Estado</label><select data-f="status">${FLOW.map(k => `<option value="${k}" ${k === o.status ? "selected" : ""}>${STATUS[k].label}</option>`).join("")}</select></div>
+    <div><label>Presupuesto / Importe</label><input data-f="budget" inputmode="numeric" placeholder="$ 0" value="${esc(o.budget || "")}"></div></div>
+    <label>Nota visible para el cliente</label><textarea data-f="note">${esc(o.note || "")}</textarea>
+    <div class="acts"><button class="btn sm" data-act="save">Guardar cambios</button><button class="btn ghost sm" data-act="copy">Copiar link cliente</button><button class="btn red sm" data-act="del">Eliminar</button></div>
+    <div class="cardmsg"></div></div>`;
+}
+
+function renderActive() {
+  const f = $("fltr").value;
+  const list = ORDERS.filter(o => o.status !== "entregado" && (f === "ACTIVAS" || o.status === f));
+  $("actList").innerHTML = list.length ? list.map(o => orderCard(o, true)).join("") : `<div class="empty">No hay órdenes para mostrar con este filtro.</div>`;
+}
+
+function renderHistory() {
+  const q = $("hSearch").value.trim().toLowerCase();
+  const list = ORDERS.filter(o => o.status === "entregado" &&
+    (!q || [o.plate, o.name, o.model, o.phone, o.issue, o.code].some(x => String(x || "").toLowerCase().includes(q))));
+  $("hisList").innerHTML = list.length ? list.map(o => orderCard(o, false)).join("") : `<div class="empty">No hay órdenes entregadas que coincidan.</div>`;
+}
+
+async function uniqueCode() {
+  for (let i = 0; i < 30; i++) {
+    const c = String(Math.floor(1000 + Math.random() * 9000));
+    if (!ORDERS.some(o => o.code === c) && !(await SupabaseDB.getByCode(c))) return c;
+  }
+  throw new Error("No se pudo generar un código único. Intentá de nuevo.");
+}
+
+async function handleAction(e) {
+  const btn = e.target.closest("[data-act]"); if (!btn) return;
+  const card = btn.closest(".ord"), id = card.dataset.id, o = ORDERS.find(x => String(x.id) === id);
+  if (!o) return;
+  const msg = card.querySelector(".cardmsg");
+  const act = btn.dataset.act;
+  try {
+    if (act === "accept") {
+      btn.disabled = true;
+      const code = await uniqueCode();
+      await SupabaseDB.update(o.id, { status: "en_revision", code });
+      await loadOrders();
+    } else if (act === "save") {
+      btn.disabled = true;
+      const patch = { status: card.querySelector('[data-f="status"]').value, budget: card.querySelector('[data-f="budget"]').value.trim(), note: card.querySelector('[data-f="note"]').value.trim() };
+      await SupabaseDB.update(o.id, patch);
+      if (patch.status === "entregado") return loadOrders();
+      Object.assign(o, patch); renderAll();
+      const again = document.querySelector(`.ord[data-id="${CSS.escape(id)}"] .cardmsg`);
+      if (again) showMsg(again, "Cambios guardados.", "ok");
+    } else if (act === "copy") {
+      const link = `${location.origin}${location.pathname}?c=${o.code}`;
+      if (!o.code) return alert("Esta orden todavía no tiene código.");
+      try { await navigator.clipboard.writeText(link); } catch (_) { prompt("Copiá este link:", link); }
+      btn.textContent = "¡Link copiado!"; setTimeout(() => btn.textContent = "Copiar link cliente", 1600);
+    } else if (act === "del") {
+      if (!confirm(`¿Eliminar la orden de ${o.name}? Esta acción no se puede deshacer.`)) return;
+      await SupabaseDB.delete(o.id);
+      await loadOrders();
+    }
+  } catch (err) { btn.disabled = false; msg ? showMsg(msg, err.message) : alert(err.message); }
+}
+
+function enterPanel() {
+  $("pinCard").classList.add("hidden"); $("panel").classList.remove("hidden");
+  loadOrders();
+}
+
+/* ---------- Inicio ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("modo") === "tecnico") {
+    $("clientView").classList.add("hidden");
+    $("techView").classList.remove("hidden");
+    $("modeBadge").textContent = "Taller";
+  }
+
+  document.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => setClientTab(b.dataset.ctab)));
+  $("fSend").addEventListener("click", sendOrder);
+  $("newAgain").addEventListener("click", () => { $("doneCard").classList.add("hidden"); $("formCard").classList.remove("hidden"); });
+  $("qBtn").addEventListener("click", () => searchCode($("qCode").value));
+  $("qCode").addEventListener("keydown", e => { if (e.key === "Enter") searchCode($("qCode").value); });
+  $("qCode").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, ""));
+  $("fPlate").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
+
+  const c = params.get("c");
+  if (c && params.get("modo") !== "tecnico") { setClientTab("status"); $("qCode").value = c.replace(/\D/g, "").slice(0, 4); searchCode($("qCode").value); }
+
+  const tryPin = () => {
+    if ($("pinIn").value === CONFIG.TECH_PIN) enterPanel();
+    else showMsg($("pinMsg"), "Clave incorrecta.");
+  };
+  $("pinBtn").addEventListener("click", tryPin);
+  $("pinIn").addEventListener("keydown", e => { if (e.key === "Enter") tryPin(); });
+
+  document.querySelectorAll("[data-ttab]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-ttab]").forEach(x => x.classList.toggle("on", x === b));
+    $("tAct").classList.toggle("hidden", b.dataset.ttab !== "act");
+    $("tHis").classList.toggle("hidden", b.dataset.ttab !== "his");
+  }));
+  $("fltr").addEventListener("change", renderActive);
+  $("refresh").addEventListener("click", loadOrders);
+  $("hSearch").addEventListener("input", renderHistory);
+  $("panel").addEventListener("click", handleAction);
+  $("panel").addEventListener("input", e => {
+    if (e.target.dataset.f === "budget") e.target.value = money(e.target.value);
+  });
+});
+</script>
+</body>
+</html>
